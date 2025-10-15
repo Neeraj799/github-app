@@ -4,10 +4,8 @@ import { toast } from "react-toastify";
 
 const Favorites = () => {
   const [favorites, setFavorites] = useState([]);
+  const token = localStorage.getItem("token");
   const [loading, setLoading] = useState(false);
-
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
   const fetchFavorites = async () => {
     setLoading(true);
@@ -17,7 +15,12 @@ const Favorites = () => {
       });
       setFavorites(res.data.data || res.data);
     } catch (err) {
-      toast.error("Failed to fetch favorites");
+      const message =
+        err.response?.data?.message ||
+        (err.response?.data?.error
+          ? err.response.data.error
+          : "Failed to fetch favorites");
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -31,7 +34,12 @@ const Favorites = () => {
       toast.success("Favorite removed");
       setFavorites((prev) => prev.filter((fav) => fav._id !== id));
     } catch (err) {
-      toast.error("Failed to remove favorite");
+      const message =
+        err.response?.data?.message ||
+        (err.response?.data?.error
+          ? err.response.data.error
+          : "Failed to remove favorite");
+      toast.error(message);
     }
   };
 

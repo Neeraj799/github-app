@@ -5,10 +5,9 @@ import { toast } from "react-toastify";
 const Dashboard = () => {
   const [keyword, setKeyword] = useState("");
   const [repos, setRepos] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const token = localStorage.getItem("token");
 
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+  const [loading, setLoading] = useState(false);
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -19,10 +18,14 @@ const Dashboard = () => {
 
     setLoading(true);
     try {
-      const res = await api.get(`/github/search/${keyword}`);
+      const res = await api.get(`/github/search/${keyword}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       setRepos(res.data.data);
     } catch (err) {
-      toast.error("Failed to fetch repositories");
+      const message =
+        err.response?.data?.message || "Failed to fetch repositories";
+      toast.error(message);
     } finally {
       setLoading(false);
     }
